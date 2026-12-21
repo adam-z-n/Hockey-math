@@ -87,7 +87,11 @@ export default {
         record && ghost ? `You beat your best of ${ghost.length}.` : !record && ghost ? `Your best is ${ghost.length}.` : '',
         tricky.length ? `Worth another look: ${tricky.map((f) => `${f.text} = ${fmt(f.answer)}`).join(', ')}.` : '',
         ready ? `Level ${level + 1} looks ready for you.` : '',
-      ].filter(Boolean).join(' '), { title: record ? t.record : undefined, adapt: false });
+      ].filter(Boolean).join(' '), {
+        title: record ? t.record : undefined, adapt: false, score: times.length,
+        // A strong run earns this level, so missions and points count here from now on.
+        earned: times.length >= 18 && facts.filter((f) => f.missed).length <= 2,
+      });
     }
     // Leaving the app stops the run without counting it.
     function away() {

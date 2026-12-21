@@ -76,6 +76,39 @@ svg { display: block; width: 100%; height: 100%; }
 /* Icons sit on dark tiles, so their dark parts need a lighter outline color */
 .room .icon svg { --deep: color-mix(in srgb, var(--night) 82%, var(--paper)); }
 
+/* Daily bonus shot */
+.shot {
+  display: flex; align-items: center; gap: 18px; margin-top: 10px; width: 100%; text-align: left; padding: 10px 26px 10px 12px;
+  background: var(--deep); color: var(--paper); border: 3px solid var(--alert); border-left-width: 8px;
+}
+.shot .icon { width: 60px; height: 60px; flex: none; }
+.shot small { display: block; font: 800 italic 1rem/1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--alert); }
+.shot strong { display: block; font: 800 italic 1.625rem/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase; }
+.shot span span, .shot .mission-text > span { font-size: .9375rem; }
+.shot.taken { opacity: .6; border-color: var(--line); } .shot.taken small { color: var(--line); }
+.shot.scored { opacity: 1; border-color: var(--good); } .shot.scored small { color: var(--good); }
+
+/* Points toward the next light */
+.meter { display: grid; gap: 6px; margin: -4px 0 16px; font: 600 1.0625rem/1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--line); }
+.meter .bar { display: block; height: 10px; width: min(320px, 100%); background: var(--night); transform: skewX(-20deg); }
+.meter .bar i { display: block; height: 100%; background: var(--alert); }
+
+/* Level awards: locked ones show what it takes */
+.vault h2 + .prizes + h2, .awards { margin-top: 14px; }
+.awards li.locked span { filter: grayscale(1); opacity: .45; font-size: 2rem; }
+.awards li.locked small { color: var(--line); }
+
+/* Player card */
+.card { display: grid; gap: 16px; }
+.stat-line { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.stat { background: var(--deep); border-top: 4px solid var(--main); padding: 14px 16px; display: grid; gap: 6px; }
+.stat strong { font: 800 italic 2.5rem/1 'Barlow Condensed', sans-serif; color: var(--paper); }
+.stat span { font: 600 1rem/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--line); }
+.sheet.career { max-width: none; font: 700 1.25rem/1 Lexend, sans-serif; }
+.sheet.career td, .sheet.career tbody th { height: 48px; }
+.sheet.career tbody th { font-size: 1.375rem; padding-left: 18px; width: 40%; }
+.sheet.career td:last-child { color: var(--deep); }
+
 /* ---------- Game frame ---------- */
 .game {
   height: 100dvh; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 12px;
@@ -271,6 +304,7 @@ dialog p, dialog li { font-size: 1.3125rem; margin-bottom: 10px; } dialog ul { p
   .top { grid-template-columns: minmax(0, 1fr); } .scene { display: none; }
   .rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vault { flex-direction: column; align-items: start; }
+  .stat-line { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .game header { flex-wrap: wrap; } .game h1 { font-size: 1.75rem; order: -1; width: 100%; margin: 0; }
   .button { padding: 0 14px; }
   .stage { container-type: inline-size; overflow: auto; }

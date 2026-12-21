@@ -31,7 +31,17 @@ Hockey Math keeps its progress and offline copy apart from Math-games, so both c
 
 Three clean solves in a row move a game up a level. Two hard ones in a row move it down quietly. The − and + buttons set the level by hand. The Breakaway drill never changes level by itself, so the race against your best stays fair.
 
-Each day has three missions. Every finished mission lights one of nine goal lamps on the scoreboard, and a full board wins an award for the trophy case. Nothing is lost by skipping a day.
+Each game remembers the level he has earned. Moving up on his own earns a level; so does a strong Breakaway run (18 right, at most 2 misses). Playing below the earned level with − is practice: it's fine to do, but it earns no goals and doesn't count toward missions. Moving down on his own after a hard patch lowers the earned level with him.
+
+Every solve scores goals equal to its level, one less if a hint was used. A finished mission adds 5. Ten goals light one of nine goal lamps on the scoreboard, and a full board wins an award for the trophy case. So harder levels fill the board faster. Nothing is lost by skipping a day.
+
+Each day also has one Shot on goal: a puzzle one level above where he plays now. Solved with no hints, it's worth 20 goals (two lamps). Using a hint finishes it with no bonus. Leaving before the end doesn't use it up.
+
+Each game tile shows a rank from the highest level he has solved: Rookie, Pro, All-Star, Hall of Fame. The top level always gives Hall of Fame.
+
+Level awards sit in the trophy case, locked until he clears a hard level, such as the Golden Glove for Stat Sheet level 5. They're listed in `levelAwards` in the theme.
+
+The player card at the bottom of the home screen shows career goals, level awards, shots on goal scored, his no-hint streak, and his rank and top level in every game.
 
 Number entry has a decimal point key where a game needs one, and a minus key for patterns that drop below zero.
 

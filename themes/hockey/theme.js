@@ -26,7 +26,7 @@ export default {
     allDone: 'All three done. A new game plan drops tomorrow.',
     training: 'Practice rink',
     prizes: 'Trophy case',
-    noPrizes: 'Light all nine goal lamps to win your first award.',
+    noPrizes: 'Light all nine goal lamps to win your first award. Harder levels score more goals.',
     vaultHint: (left) => (left === 1 ? '1 more lamp lights the board' : `${left} more lamps light the board`),
     vaultReady: 'All nine lamps are lit!',
     openVault: 'Claim the award',
@@ -37,6 +37,39 @@ export default {
     hint: 'Hint',
     levelUp: (n) => `Called up to level ${n}!`,
     wins: ['Goal!', 'Top shelf!', 'Snipe!', 'Tape to tape!', 'What a save!', 'Clean read!'],
+    // Points are goals: a solve is worth its level. Ten goals light a lamp.
+    gained: (n) => (n === 1 ? '+1 goal' : `+${n} goals`),
+    meter: (n, per) => `${n} of ${per} goals to the next lamp`,
+    practice: (floor) => `Practice level. Missions and goals count at level ${floor} and up.`,
+    shot: 'Shot on goal',
+    shotBlurb: (lv) => `Level ${lv}. Score with no hints for 2 bonus lamps.`,
+    shotIntro: (lv) => `Shot on goal at level ${lv}. Solve it with no hints for 2 bonus lamps.`,
+    shotScored: 'Shot on goal scores: 2 bonus lamps!',
+    shotMissed: 'Saved! A hint was used, so no bonus. A new shot comes tomorrow.',
+    shotDone: (scored) => (scored ? 'Scored today. New shot tomorrow.' : 'Saved today. New shot tomorrow.'),
+    rankUp: (rank, game) => `New rank in ${game}: ${rank}!`,
+    ranks: ['Rookie', 'Pro', 'All-Star', 'Hall of Fame'],
+    levelAwards: 'Level awards',
+    awardWon: (name) => `You earned the ${name}! It's in the trophy case.`,
+  },
+
+  // Won by clearing a hard level, not by filling the board.
+  levelAwards: [
+    { id: 'glove', game: 'stats', level: 5, icon: '🧤', name: 'Golden Glove', how: 'Stat Sheet level 5' },
+    { id: 'sniper', game: 'target', level: 6, icon: '🎯', name: 'Sniper Award', how: 'Power Play level 6' },
+    { id: 'jets', game: 'drill', level: 5, min: 20, icon: '⛸️', name: 'Jet Skates', how: '20 right in Breakaway, level 5+' },
+    { id: 'cipher', game: 'codes', level: 6, icon: '🔐', name: 'Code Cracker', how: 'Scoreboard Cipher level 6' },
+    { id: 'iq', game: 'machine', level: 6, icon: '🧠', name: 'Hockey IQ Award', how: 'Puck Machine level 6' },
+    { id: 'hot', game: 'pattern', level: 6, icon: '📈', name: 'Hot Streak', how: 'Line Change level 6' },
+    { id: 'stack', game: 'pyramid', level: 6, icon: '🏗️', name: 'Trophy Builder', how: 'Trophy Stack level 6' },
+    { id: 'boss', game: 'cages', level: 6, icon: '🧩', name: 'Line Boss', how: 'Line Matchups level 6' },
+    { id: 'stick', game: 'kakuro', level: 3, icon: '🏒', name: 'Golden Stick', how: 'Crossed Sticks level 3' },
+    { id: 'wall', game: 'sudoku', level: 4, icon: '🧱', name: 'Brick Wall Award', how: 'Goalie Grid level 4' },
+  ],
+
+  playerCard: {
+    title: 'Player card', career: 'Career goals', awards: 'Level awards', shots: 'Shots on goal scored',
+    streak: 'No-hint streak', best: 'best', game: 'Game', rank: 'Rank', level: 'Top level',
   },
 
   games: {
@@ -119,11 +152,11 @@ export default {
   },
 
   prizes: [
-    { icon: '⭐', name: 'First Star' }, { icon: '🏒', name: 'Golden Stick' },
-    { icon: '🧤', name: 'Golden Glove' }, { icon: '🎩', name: 'Hat Trick Hat' },
-    { icon: '🚨', name: 'Goal Lamp' }, { icon: '⛸️', name: 'Speed Skates' },
-    { icon: '🎯', name: 'Sniper Award' }, { icon: '🧱', name: 'Brick Wall Award' },
-    { icon: '🧠', name: 'Hockey IQ Award' }, { icon: '📋', name: "Coach's Clipboard" },
+    { icon: '⭐', name: 'First Star' }, { icon: '🥅', name: 'Net Minder' },
+    { icon: '🎽', name: 'Retired Jersey' }, { icon: '🎩', name: 'Hat Trick Hat' },
+    { icon: '🚨', name: 'Goal Lamp' }, { icon: '🔥', name: 'Hot Hand' },
+    { icon: '📸', name: 'Highlight Reel' }, { icon: '🍕', name: 'Team Pizza Night' },
+    { icon: '🚌', name: 'Road Trip' }, { icon: '📋', name: "Coach's Clipboard" },
     { icon: '🏅', name: 'All-Star Medal' }, { icon: '🥇', name: 'Scoring Title' },
     { icon: '🧊', name: 'Ice Cold Award' }, { icon: '🎖️', name: "Captain's C" },
     { icon: '💍', name: 'Championship Ring' }, { icon: '🏆', name: 'Champions Cup' },

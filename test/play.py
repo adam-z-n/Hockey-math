@@ -110,7 +110,8 @@ with sync_playwright() as pw:
     # Missions light the vault, and the vault pays out.
     ctx, p = open_page(browser)
     p.clock.install()
-    p.evaluate("localStorage['hockey-math'] = JSON.stringify({...JSON.parse(localStorage['hockey-math']), lights: 6})")
+    # An old save with 8 lights becomes 80 points; three missions bring it past 90.
+    p.evaluate("localStorage['hockey-math'] = JSON.stringify({...JSON.parse(localStorage['hockey-math']), lights: 8, sound: false})")
     p.reload()
     for m in range(3):
         while not p.locator('.mission').nth(m).evaluate("e => e.classList.contains('complete')"):
@@ -122,9 +123,46 @@ with sync_playwright() as pw:
     p.get_by_role('button', name='Claim the award').click()
     print('vault |', p.locator('dialog').inner_text().replace('\n', ' / '))
     p.locator('dialog button').click()
-    p.wait_for_selector('.prizes li', timeout=5000)
-    assert p.locator('.prizes li').count() == 1
+    p.wait_for_selector('.prizes:not(.awards) li', timeout=5000)
+    assert p.locator('.prizes:not(.awards) li').count() == 1
     p.screenshot(path=os.environ.get('SHOTS', '/tmp') + '/after.png', full_page=True)
+    ctx.close()
+
+    # Practice levels earn nothing; the daily shot pays out; clearing a hard level wins a level award.
+    ctx, p = open_page(browser)
+    p.clock.install()
+    def setup(games, shot=None):
+        p.evaluate("""([games, shot]) => { const d = JSON.parse(localStorage['hockey-math']); d.sound = false;
+            for (const [g, v] of Object.entries(games)) d.games[g] = { clean: 0, rough: 0, solved: 1, seen: true, ...v };
+            if (shot) d.daily.shot = { id: shot, taken: false, scored: false };
+            localStorage['hockey-math'] = JSON.stringify(d); }""", [games, shot])
+        p.reload(); p.wait_for_selector('.room')
+    def finish(game):
+        solve(p, game); p.clock.run_for(1000); p.wait_for_selector('dialog', timeout=5000)
+        text = p.locator('dialog').inner_text()
+        p.locator('dialog').get_by_role('button', name='Locker room').click(); p.wait_for_selector('.home')
+        return text
+    setup({'stats': {'level': 1, 'floor': 3, 'best': 3}})
+    p.locator('.room').nth(0).click()
+    assert 'Practice' in p.locator('.radio').inner_text()
+    text = finish('stats')
+    assert 'Practice level' in text and 'goal' in text and '+' not in text, text
+    print('practice |', text.replace('\n', ' / '))
+    setup({'stats': {'level': 3, 'floor': 3, 'best': 3}}, shot='stats')
+    p.locator('.shot').click()
+    assert 'SHOT ON GOAL' in p.locator('header').inner_text().upper()
+    text = finish('stats')
+    assert 'scores' in text and '+24 goals' in text, text   # level 4: 4 goals, plus 20 for the shot
+    assert p.locator('.shot').is_disabled()
+    print('shot |', text.replace('\n', ' / '))
+    setup({'stats': {'level': 5, 'floor': 5, 'best': 4}})
+    p.locator('.room').nth(0).click()
+    text = finish('stats')
+    assert 'Golden Glove' in text and 'Hall of Fame' in text, text
+    assert 'HALL OF FAME' in p.locator('.room').nth(0).inner_text().upper()
+    assert p.locator('.awards li:not(.locked)').count() == 1
+    print('award |', text.replace('\n', ' / '))
+    p.screenshot(path=os.environ.get('SHOTS', '/tmp') + '/rewards.png', full_page=True)
     ctx.close()
 
     # A physical keyboard's Return key enters an answer after its box is tapped.
