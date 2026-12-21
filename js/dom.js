@@ -1,3 +1,5 @@
+import { fmt, same } from './logic/num.js';
+
 // h('button', { class: 'big', onclick }, 'Text', child) → element
 export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -19,7 +21,8 @@ export function shake(el) {
 }
 
 // Number pad. Reacts on touch-down so fast typing on an iPad never drops a digit.
-export function keypad(onKey, { max = 9, zero = true, enter = false, extra = [] } = {}) {
+// dot adds a decimal point key, minus a key for numbers below zero.
+export function keypad(onKey, { max = 9, zero = true, enter = false, dot = false, minus = false, extra = [] } = {}) {
   const key = (label, value, cls = '', aria) => {
     const b = h('button', { type: 'button', class: `key ${cls}`, 'aria-label': aria }, label);
     b.addEventListener('pointerdown', (e) => { if (e.button === 0) onKey(value); });
@@ -31,24 +34,27 @@ export function keypad(onKey, { max = 9, zero = true, enter = false, extra = [] 
     digits,
     key('⌫', 'Backspace', 'soft', 'Erase'),
     zero && key('0', '0'),
+    dot && key('.', '.', 'soft', 'Decimal point'),
+    minus && key('−', '-', 'soft', 'Minus'),
     enter && key('OK', 'Enter', 'go'),
     extra);
 }
 
-// Type-an-answer boxes shared by several games. items: [{ el, answer }]
+// Type-an-answer boxes shared by several games. items: [{ el, answer, show? }]
+// `show` is how a solved answer is written, such as ".920" for 0.92.
 export function answerBoxes({ items, onRight, onWrong, onDone, order }) {
   let sel = null, buf = '';
   const paint = () => {
     for (const it of items) {
       it.el.classList.toggle('selected', it === sel);
-      if (!it.done) it.el.textContent = it === sel ? buf : '';
+      if (!it.done) it.el.textContent = it === sel ? buf.replace('-', '−') : '';
     }
   };
   const nextOpen = () => (order ? order(items.filter((i) => !i.done)) : items.find((i) => !i.done));
   const select = (it) => { if (it && !it.done) { sel = it; buf = ''; paint(); } };
   const solve = (it) => {
     it.done = true;
-    it.el.textContent = it.answer;
+    it.el.textContent = it.show ?? fmt(it.answer);
     it.el.classList.add('done');
     it.el.disabled = true;
     buf = '';
@@ -65,13 +71,16 @@ export function answerBoxes({ items, onRight, onWrong, onDone, order }) {
       if (!sel) return;
       if (k === 'Backspace') buf = buf.slice(0, -1);
       else if (k === 'Enter') {
-        if (!buf) return;
-        if (Number(buf) === sel.answer) return solve(sel);
         const tried = Number(buf);
+        if (!buf || Number.isNaN(tried)) return;
+        if (same(tried, sel.answer)) return solve(sel);
         buf = '';
         shake(sel.el);
         onWrong?.(sel, tried);
-      } else if (/^\d$/.test(k) && buf.length < 3) buf = buf === '0' ? k : buf + k;
+      } else if (buf.length >= 7) return;
+      else if (/^\d$/.test(k)) buf = buf === '0' ? k : buf === '-0' ? '-' + k : buf + k;
+      else if (k === '.' && !buf.includes('.')) buf += '.';
+      else if (k === '-' && !buf) buf = '-';
       paint();
     },
   };

@@ -39,7 +39,7 @@ files.forEach((f) => hash.update(f).update(readFileSync(at(f))));
 const version = hash.digest('hex').slice(0, 10);
 
 writeFileSync(at('sw.js'), `// Written by npm run build. Don't edit by hand.
-const CACHE = 'math-games-${version}';
+const CACHE = 'hockey-math-${version}';
 const FILES = ${JSON.stringify(['./', ...files], null, 2)};
 
 self.addEventListener('install', (e) => {
@@ -48,7 +48,7 @@ self.addEventListener('install', (e) => {
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('math-games-') && k !== CACHE).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('hockey-math-') && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {

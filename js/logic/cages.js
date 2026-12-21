@@ -3,13 +3,12 @@
 import { int, pick, shuffle } from './rng.js';
 
 export const LEVELS = [
-  { n: 3, ops: ['+'] },
-  { n: 3, ops: ['+', '−'] },
-  { n: 4, ops: ['+'] },
-  { n: 4, ops: ['+', '−'] },
-  { n: 4, ops: ['+', '−', '×'] },
   { n: 4, ops: ['+', '−', '×', '÷'] },
   { n: 5, ops: ['+', '−'] },
+  { n: 5, ops: ['+', '−', '×'] },
+  { n: 5, ops: ['+', '−', '×', '÷'] },
+  { n: 6, ops: ['+', '−', '×'] },
+  { n: 6, ops: ['+', '−', '×', '÷'] },
 ];
 
 export function generate(level, r = Math.random) {
@@ -18,7 +17,7 @@ export function generate(level, r = Math.random) {
     const answer = latin(n, r);
     const cages = partition(n, r).map((cells) => makeCage(cells, answer, ops, r));
     const singles = cages.filter((c) => c.cells.length === 1).length;
-    if (singles > (n === 5 ? 3 : 2)) continue;
+    if (singles > (n >= 5 ? n - 2 : 2)) continue;
     if (ops.length > 1 && !cages.some((c) => c.op === ops[ops.length - 1])) continue;
     if (countSolutions(n, cages) === 1) return { n, cages, answer };
   }

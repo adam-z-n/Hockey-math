@@ -22,9 +22,16 @@ press = lambda p, k: p.evaluate("k => document.dispatchEvent(new KeyboardEvent('
 def type_number(p, n):
     for d in str(n): press(p, d)
     press(p, 'Enter')
+FRACTIONS = {'½': 1/2, '⅓': 1/3, '⅔': 2/3, '¼': 1/4, '¾': 3/4, '⅕': 1/5, '⅖': 2/5, '⅗': 3/5, '⅘': 4/5, '⅙': 1/6, '⅚': 5/6, '⅛': 1/8, '⅜': 3/8, '⅝': 5/8, '⅞': 7/8, '⅒': 1/10}
 def evaluate(t):
-    a, op, b = t.replace('=', '').split()
-    return {'+': int(a)+int(b), '−': int(a)-int(b), '×': int(a)*int(b)}[op]
+    t = t.replace('=', '').strip()
+    if ' of ' in t:
+        f, n = t.split(' of ')
+        v = FRACTIONS[f] * int(n)
+    else:
+        v = eval(t.replace('×', '*').replace('÷', '/').replace('−', '-'))
+    v = round(v, 4)
+    return int(v) if v == int(v) else v
 hint = lambda p: p.get_by_role('button', name='Hint', exact=True).click()
 
 def solve(p, game):
@@ -49,38 +56,52 @@ def solve(p, game):
             c.locator('.box').click()
             type_number(p, evaluate(c.locator('span').inner_text()))
     elif game == 'drill':
-        p.get_by_role('button', name='Start the chase').click()
+        p.get_by_role('button', name='Drop the puck').click()
         for _ in range(12): 
             for d in str(evaluate(p.locator('.sum').inner_text())): press(p, d)
         press(p, '9'); press(p, '9'); press(p, '9')
         p.clock.run_for(61_000)
     else:
         if game == 'machine': p.get_by_role('button', name='I know the rule').click()
-        # Try every number in every open box until all are filled.
+        # Try every likely number in every open box until all are filled:
+        # whole numbers, numbers below zero, decimals in steps of 0.005, and save percentages.
         p.evaluate("""() => {
             const press = (key) => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
-            for (let n = 0; n < 700; n++) for (const box of document.querySelectorAll('.box:not(.done)')) {
-                box.click();
-                [...String(n)].forEach(press);
-                press('Enter');
+            const tries = [], add = (t) => tries.includes(t) || tries.push(t);
+            for (let n = 0; n <= 300; n++) add(String(n));
+            for (let n = 999; n >= 800; n--) add('.' + n);
+            for (let n = 1; n <= 2000; n++) add(String(n * 5 / 100));
+            for (let n = 1; n <= 20000; n++) add(String(n * 5 / 1000));
+            for (let n = 301; n <= 1000; n++) add(String(n));
+            for (let n = 1; n <= 60; n++) add('-' + n);
+            for (let pass = 0; pass < 3; pass++) for (const box of document.querySelectorAll('.box:not(.done)')) {
+                for (const t of tries) {
+                    if (box.classList.contains('done')) break;
+                    box.click(); [...t].forEach(press); press('Enter');
+                }
             }
         }""")
+        if game == 'stats':
+            for b in p.locator('.pick').all():
+                if p.locator('dialog').count(): break
+                b.click(); p.clock.run_for(800)
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=shutil.which('google-chrome'))
+    browser = pw.chromium.launch(executable_path=os.environ.get('CHROME') or shutil.which('google-chrome'))
 
     # Every game, every level, can be finished.
     ctx, p = open_page(browser)
     p.clock.install()
-    for i, game in enumerate(['cages', 'target', 'drill', 'codes', 'machine', 'pattern', 'pyramid', 'kakuro', 'sudoku']):
+    for i, game in enumerate(['stats', 'cages', 'target', 'drill', 'codes', 'machine', 'pattern', 'pyramid', 'kakuro', 'sudoku']):
         for level in range(1, 8):
-            p.evaluate("""([g, l]) => { const d = JSON.parse(localStorage['math-games'] || '{}'); d.games ??= {};
-                d.games[g] = {level: l, clean: 0, rough: 0, solved: 0, seen: true}; localStorage['math-games'] = JSON.stringify(d); }""", [game, level])
+            p.evaluate("""([g, l]) => { const d = JSON.parse(localStorage['hockey-math'] || '{}'); d.games ??= {};
+                d.sound = false; d.games[g] = {level: l, clean: 0, rough: 0, solved: 0, seen: true}; localStorage['hockey-math'] = JSON.stringify(d); }""", [game, level])
             p.reload(); p.wait_for_selector('.room')
             p.locator('.room').nth(i).click()
             solve(p, game)
             p.clock.run_for(1000)
             p.wait_for_selector('dialog', timeout=5000)
+            print(game, level, flush=True)
             if level == 1: print(game, '|', p.locator('dialog').inner_text().replace('\n', ' / '))
             top = p.evaluate("g => import('/js/registry.js').then(m => m.GAMES[g].screen.levels.length)", game)
             if level == top: break
@@ -89,7 +110,7 @@ with sync_playwright() as pw:
     # Missions light the vault, and the vault pays out.
     ctx, p = open_page(browser)
     p.clock.install()
-    p.evaluate("localStorage['math-games'] = JSON.stringify({...JSON.parse(localStorage['math-games']), lights: 6})")
+    p.evaluate("localStorage['hockey-math'] = JSON.stringify({...JSON.parse(localStorage['hockey-math']), lights: 6})")
     p.reload()
     for m in range(3):
         while not p.locator('.mission').nth(m).evaluate("e => e.classList.contains('complete')"):
@@ -97,18 +118,18 @@ with sync_playwright() as pw:
             if p.locator('dialog').count(): p.locator('dialog button').click(); p.wait_for_selector('dialog', state='detached')
             solve(p, p.locator('main').get_attribute('class').split('game-')[1])
             p.clock.run_for(1000)
-            p.locator('dialog').get_by_role('button', name='Headquarters').click()
-    p.get_by_role('button', name='Open the vault').click()
+            p.locator('dialog').get_by_role('button', name='Locker room').click()
+    p.get_by_role('button', name='Claim the award').click()
     print('vault |', p.locator('dialog').inner_text().replace('\n', ' / '))
     p.locator('dialog button').click()
     p.wait_for_selector('.prizes li', timeout=5000)
     assert p.locator('.prizes li').count() == 1
-    p.screenshot(path='/tmp/after.png', full_page=True)
+    p.screenshot(path=os.environ.get('SHOTS', '/tmp') + '/after.png', full_page=True)
     ctx.close()
 
     # A physical keyboard's Return key enters an answer after its box is tapped.
     ctx, p = open_page(browser)
-    p.locator('.room').nth(3).click(); p.locator('dialog button').click()
+    p.locator('.room').nth(4).click(); p.locator('dialog button').click()
     card = p.locator('.clue-card').nth(1); card.locator('.box').click()
     p.keyboard.type(str(evaluate(card.locator('span').inner_text()))); p.keyboard.press('Enter')
     assert card.locator('.box.done').count() == 1
@@ -122,8 +143,8 @@ with sync_playwright() as pw:
     ctx.set_offline(True); server.shutdown(); server.server_close()
     p.reload(); p.wait_for_selector('.room')
     p.locator('.room').first.click()
-    assert p.locator('.cell').count() == 9
-    assert p.evaluate("Promise.all(['400 16px Lexend','900 16px Londrina'].map(f => document.fonts.load(f))).then(r => r.every(x => x.length))")
+    assert p.locator('.sheet tbody tr').count() == 4
+    assert p.evaluate("Promise.all(['400 16px Lexend', 'italic 800 16px \\'Barlow Condensed\\''].map(f => document.fonts.load(f))).then(r => r.every(x => x.length))")
     print('offline | ok')
     browser.close()
 

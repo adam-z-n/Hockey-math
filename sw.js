@@ -1,5 +1,5 @@
 // Written by npm run build. Don't edit by hand.
-const CACHE = 'math-games-1d5707abf4';
+const CACHE = 'hockey-math-73081d4c3d';
 const FILES = [
   "./",
   "index.html",
@@ -14,6 +14,7 @@ const FILES = [
   "js/games/machine.js",
   "js/games/pattern.js",
   "js/games/pyramid.js",
+  "js/games/stats.js",
   "js/games/sudoku.js",
   "js/games/target.js",
   "js/logic/cages.js",
@@ -21,22 +22,25 @@ const FILES = [
   "js/logic/drill.js",
   "js/logic/kakuro.js",
   "js/logic/machine.js",
+  "js/logic/num.js",
   "js/logic/pattern.js",
   "js/logic/pyramid.js",
   "js/logic/rng.js",
+  "js/logic/stats.js",
   "js/logic/sudoku.js",
   "js/logic/target.js",
   "js/main.js",
   "js/registry.js",
   "js/sound.js",
   "js/store.js",
+  "fonts/barlow-condensed-latin-600-normal.woff2",
+  "fonts/barlow-condensed-latin-700-normal.woff2",
+  "fonts/barlow-condensed-latin-800-italic.woff2",
   "fonts/lexend-latin-400-normal.woff2",
   "fonts/lexend-latin-700-normal.woff2",
-  "fonts/londrina-solid-latin-400-normal.woff2",
-  "fonts/londrina-solid-latin-900-normal.woff2",
-  "themes/agent/icon-180.png",
-  "themes/agent/icon-512.png",
-  "themes/agent/theme.js"
+  "themes/hockey/icon-180.png",
+  "themes/hockey/icon-512.png",
+  "themes/hockey/theme.js"
 ];
 
 self.addEventListener('install', (e) => {
@@ -45,7 +49,7 @@ self.addEventListener('install', (e) => {
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('math-games-') && k !== CACHE).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('hockey-math-') && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {

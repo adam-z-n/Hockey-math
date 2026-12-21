@@ -9,8 +9,10 @@ import pattern from './games/pattern.js';
 import pyramid from './games/pyramid.js';
 import kakuro from './games/kakuro.js';
 import sudoku from './games/sudoku.js';
+import stats from './games/stats.js';
 
 export const GAMES = {
+  stats: { screen: stats, group: 'number', goal: 2 },
   cages: { screen: cages, group: 'grid', goal: 1 },
   target: { screen: target, group: 'number', goal: 3 },
   drill: { screen: drill, group: 'number', goal: 2 },
@@ -19,5 +21,6 @@ export const GAMES = {
   pattern: { screen: pattern, group: 'rule', goal: 3 },
   pyramid: { screen: pyramid, group: 'grid', goal: 2 },
   kakuro: { screen: kakuro, group: 'grid', goal: 1 },
-  sudoku: { screen: sudoku, group: 'grid', goal: 1 },
+  // Bonus games are in the list but never picked as a daily mission.
+  sudoku: { screen: sudoku, group: 'bonus', goal: 1 },
 };

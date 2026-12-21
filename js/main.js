@@ -82,7 +82,7 @@ function home() {
       h('div', { class: 'rooms' }, Object.keys(GAMES).map((id) => {
         const g = theme.games[id];
         return h('button', { type: 'button', class: 'room', onclick: () => play(id) },
-          h('span', { class: 'icon', html: g.icon }), h('strong', {}, g.name), h('span', {}, g.blurb), h('small', {}, `Level ${store.game(id).level}`));
+          h('span', { class: 'icon', html: g.icon }), h('strong', {}, g.name), h('span', {}, g.blurb), h('small', {}, `${GAMES[id].group === 'bonus' ? 'Bonus · ' : ''}Level ${store.game(id).level}`));
       })))));
   scrollTo(0, 0);
 }

@@ -2,7 +2,7 @@
 import { GAMES } from './registry.js';
 import { seeded, pick, shuffle } from './logic/rng.js';
 
-const KEY = 'math-games';
+const KEY = 'hockey-math'; // its own key: Math-games can share this web address
 export const VAULT_SIZE = 9;
 
 const fresh = () => ({ v: 1, sound: true, games: {}, best: {}, daily: null, lights: 0, prizes: 0, riddles: [] });

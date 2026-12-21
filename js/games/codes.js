@@ -1,4 +1,4 @@
-import { LEVELS, generate } from '../logic/codes.js';
+import { LEVELS, generate, hint } from '../logic/codes.js';
 import { h, keypad, answerBoxes } from '../dom.js';
 import { store } from '../store.js';
 
@@ -29,24 +29,6 @@ export default {
       onDone() { store.usedRiddle(pickIndex); win(`${q} ${a[0]}${a.slice(1).toLowerCase()}!`); },
     });
     tray.append(keypad(boxes.key, { enter: true }));
-    return { key: boxes.key, hint() { hintSum(boxes.selected, say); } };
+    return { key: boxes.key, hint() { if (boxes.selected) say(hint(boxes.selected)); } };
   },
 };
-
-function hintSum(it, say) {
-  if (!it) return;
-  const [a, op, b] = it.text.split(' ');
-  const x = Number(a), y = Number(b);
-  if (op === '×') {
-    const [few, many] = x <= y ? [x, y] : [y, x];
-    return say(few <= 5 ? `Count up by ${many}, ${few} times: ${Array.from({ length: few - 1 }, (_, i) => many * (i + 1)).join(', ')}, …` : `Try ${few} × ${many - 1} first, then add ${few}.`);
-  }
-  if (op === '−') {
-    if (y >= 10 && y % 10) return say(`Take away ${y - (y % 10)} first: ${x - (y - (y % 10))}. Then take away ${y % 10}.`);
-    const down = x % 10;
-    return say(down && down < y ? `Take away ${down} to reach ${x - down}. Then take away ${y - down} more.` : `Start at ${x} and count back ${y}.`);
-  }
-  const [big, small] = x >= y ? [x, y] : [y, x], up = 10 - (big % 10);
-  if (small >= 10 && small % 10) return say(`Add ${small - (small % 10)} first: ${big + small - (small % 10)}. Then add ${small % 10}.`);
-  say(up < small && up < 10 ? `Add ${up} to ${big} to reach ${big + up}. Then add ${small - up} more.` : `Start at ${big} and count up ${small}.`);
-}
