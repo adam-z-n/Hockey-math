@@ -3,13 +3,10 @@
 import { shuffle } from './rng.js';
 
 export const LEVELS = [
-  { n: 4, bw: 2, bh: 2, blanks: 6 },
-  { n: 4, bw: 2, bh: 2, blanks: 9 },
-  { n: 6, bw: 3, bh: 2, blanks: 13 },
-  { n: 6, bw: 3, bh: 2, blanks: 18 },
   { n: 6, bw: 3, bh: 2, blanks: 22 },
   { n: 9, bw: 3, bh: 3, blanks: 32 },
   { n: 9, bw: 3, bh: 3, blanks: 44 },
+  { n: 9, bw: 3, bh: 3, blanks: 50 },
 ];
 
 const range = (n) => Array.from({ length: n }, (_, i) => i);

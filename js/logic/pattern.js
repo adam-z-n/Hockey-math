@@ -1,11 +1,23 @@
 // Number patterns with gaps to fill.
 import { int, pick, shuffle } from './rng.js';
+import { round, fmt } from './num.js';
 
 const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 const line = (start, step, n = 7) => ({
-  terms: seq(n, (i) => start + step * i),
-  rule: step > 0 ? `add ${step} each time` : `take away ${-step} each time`,
+  terms: seq(n, (i) => round(start + step * i)),
+  rule: step > 0 ? `add ${fmt(step)} each time` : `take away ${fmt(-step)} each time`,
 });
+// Decimal steps, like 1.25, 1.5, 1.75…
+const decimalLine = (r) => {
+  const step = pick(r, [0.1, 0.2, 0.25, 0.5, 0.75, 1.5, 0.05]), start = round(int(r, 0, 20) * pick(r, [0.1, 0.25, 0.5]));
+  return r() < 0.3 ? line(round(start + step * 8), -step) : line(start, step);
+};
+// Keeps halving into decimals: 40, 20, 10, 5, 2.5…
+const halvingDown = (r) => { const s = pick(r, [24, 40, 56, 72, 88]); return { terms: seq(7, (i) => s / 2 ** i), rule: 'cut it in half each time' }; };
+// Falls past zero into numbers below zero.
+const belowZero = (r) => { const k = int(r, 3, 9); return line(k * int(r, 1, 3) + int(r, 0, k - 1), -k); };
+const triangles = (r) => { const s = int(r, 1, 3); return { terms: seq(7, (i) => ((i + s) * (i + s + 1)) / 2), rule: 'add 1 more each time: +2, +3, +4… (triangle numbers)' }; };
+const cubes = (r) => ({ terms: seq(6, (i) => (i + int(r, 1, 2)) ** 3), rule: 'a number times itself three times: 1×1×1, 2×2×2…' });
 const growing = (r) => {
   const s = int(r, 1, 20), g = int(r, 1, 4);
   return {
@@ -39,17 +51,12 @@ const addLastTwo = (r) => {
 const squares = (r) => { const s = int(r, 1, 3); return { terms: seq(7, (i) => (i + s) ** 2), rule: 'a number times itself: 1×1, 2×2, 3×3…' }; };
 
 const MAKERS = [
-  (r) => {
-    // Counting by 2s, 5s and 10s from anywhere, sometimes backward, plus easy 3s and 4s.
-    const k = pick(r, [2, 2, 3, 4, 5, 5, 10, 10]);
-    if (k === 3 || k === 4) return line(k * int(r, 0, 5), k);
-    return r() < 0.3 ? line(k * 6 + int(r, 0, 20), -k) : line(int(r, 0, 30), k);
-  },
-  (r) => { const k = int(r, 3, 9); return r() < 0.35 ? line(k * 6 + int(r, 1, 30), -k) : line(int(r, 1, 40), k); },
-  (r) => pick(r, [growing, zigzag, shrinking])(r),
-  (r) => pick(r, [doubling, halving, zigzag, shrinking])(r),
-  (r) => pick(r, [weave, addLastTwo])(r),
-  (r) => pick(r, [weave, addLastTwo, squares, tripling, halving])(r),
+  (r) => pick(r, [doubling, halving, zigzag, shrinking, growing])(r),
+  (r) => pick(r, [weave, addLastTwo, tripling])(r),
+  (r) => pick(r, [squares, triangles, cubes, addLastTwo])(r),
+  (r) => pick(r, [decimalLine, decimalLine, halvingDown])(r),
+  (r) => pick(r, [belowZero, belowZero, decimalLine])(r),
+  (r) => pick(r, [squares, triangles, cubes, weave, halvingDown, belowZero, decimalLine])(r),
 ];
 export const LEVELS = MAKERS;
 

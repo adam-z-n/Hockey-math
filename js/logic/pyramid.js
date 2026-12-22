@@ -1,18 +1,20 @@
 // Each block is the sum of the two below it. rows[0] is the bottom.
 import { int, shuffle } from './rng.js';
+import { round } from './num.js';
 
 export const LEVELS = [
-  { size: 3, lo: 1, hi: 9, show: 'base' },
-  { size: 3, lo: 1, hi: 12, show: 3 },
-  { size: 4, lo: 1, hi: 6, show: 'base' },
-  { size: 4, lo: 1, hi: 8, show: 4 },
   { size: 4, lo: 3, hi: 15, show: 4 },
   { size: 5, lo: 1, hi: 8, show: 5 },
+  { size: 5, lo: 4, hi: 20, show: 5 },
+  // Decimal bricks: each number below is counted in tenths or quarters.
+  { size: 4, lo: 1, hi: 30, show: 4, unit: 0.1 },
+  { size: 4, lo: 1, hi: 12, show: 4, unit: 0.25 },
+  { size: 5, lo: 2, hi: 25, show: 5, unit: 0.1 },
 ];
 const key = (r, c) => `${r},${c}`;
 
 export function generate(level, r = Math.random) {
-  const { size, lo, hi, show } = LEVELS[level - 1];
+  const { size, lo, hi, show, unit = 1 } = LEVELS[level - 1];
   for (;;) {
     const rows = [Array.from({ length: size }, () => int(r, lo, hi))];
     while (rows.at(-1).length > 1) {
@@ -32,7 +34,7 @@ export function generate(level, r = Math.random) {
       if (shown.size > show) continue;
       if (shown.size === size && all.filter((k) => shown.has(k)).every((k) => k.startsWith('0,'))) continue;
     }
-    return { size, rows, shown };
+    return { size, rows: rows.map((row) => row.map((v) => round(v * unit))), shown, dec: unit < 1 };
   }
 }
 

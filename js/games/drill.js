@@ -1,6 +1,7 @@
 import { LEVELS, next } from '../logic/drill.js';
 import { h, keypad, shake } from '../dom.js';
 import { store } from '../store.js';
+import { fmt } from '../logic/num.js';
 
 const SECONDS = 60;
 
@@ -22,7 +23,7 @@ export default {
     stage.append(h('div', { class: 'drill' },
       h('div', { class: 'scores' }, clock, h('p', {}, LEVELS[level - 1].label, h('br'), ghost ? `Best: ${ghost.length}` : t.noGhost), count),
       h('div', { class: 'track' }, me, them), problem));
-    tray.append(keypad(key));
+    tray.append(keypad(key, { dot: LEVELS[level - 1].dot }));
 
     const place = (lane, n) => lane?.style.setProperty('--at', Math.min(1, n / finish));
     function begin() {
@@ -36,10 +37,10 @@ export default {
       // A missed fact comes back a few questions later.
       const due = retry.findIndex((f) => f.at <= asked);
       q = due >= 0 ? retry.splice(due, 1)[0] : next(level, Math.random, q);
-      q = { a: q.a, b: q.b, missed: false, from: performance.now() };
+      q = { text: q.text, answer: q.answer, missed: false, from: performance.now() };
       asked++;
       buf = '';
-      sum.textContent = `${q.a} + ${q.b} =`;
+      sum.textContent = `${q.text} =`;
       box.textContent = '';
     }
     function tick(now) {
@@ -53,11 +54,11 @@ export default {
     function key(k) {
       if (!running) return;
       if (k === 'Backspace') buf = buf.slice(0, -1);
-      else if (/^\d$/.test(k)) buf += k;
+      else if (/^\d$/.test(k) || (k === '.' && !buf.includes('.'))) buf += k;
       else return;
       box.textContent = buf;
-      const right = String(q.a + q.b);
-      if (buf === right) {
+      const right = fmt(q.answer);
+      if (buf.replace(/^\./, '0.') === right) {
         const now = performance.now();
         times.push((now - start) / 1000);
         facts.push({ ...q, took: now - q.from });
@@ -66,7 +67,7 @@ export default {
         place(me, times.length);
         ask();
       } else if (buf.length >= right.length) {
-        if (!q.missed) retry.push({ a: q.a, b: q.b, at: asked + 3 });
+        if (!q.missed) retry.push({ text: q.text, answer: q.answer, at: asked + 3 });
         q.missed = true;
         sfx('wrong');
         shake(box);
@@ -84,9 +85,13 @@ export default {
       win([
         `${times.length} right in ${SECONDS} seconds.`,
         record && ghost ? `You beat your best of ${ghost.length}.` : !record && ghost ? `Your best is ${ghost.length}.` : '',
-        tricky.length ? `Worth another look: ${tricky.map((f) => `${f.a} + ${f.b} = ${f.a + f.b}`).join(', ')}.` : '',
+        tricky.length ? `Worth another look: ${tricky.map((f) => `${f.text} = ${fmt(f.answer)}`).join(', ')}.` : '',
         ready ? `Level ${level + 1} looks ready for you.` : '',
-      ].filter(Boolean).join(' '), { title: record ? t.record : undefined, adapt: false });
+      ].filter(Boolean).join(' '), {
+        title: record ? t.record : undefined, adapt: false, score: times.length,
+        // A strong run earns this level, so missions and points count here from now on.
+        earned: times.length >= 18 && facts.filter((f) => f.missed).length <= 2,
+      });
     }
     // Leaving the app stops the run without counting it.
     function away() {

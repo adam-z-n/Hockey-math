@@ -1,19 +1,19 @@
 {
-  "name": "Agent Academy",
-  "short_name": "Agent Math",
+  "name": "Hockey Math",
+  "short_name": "Hockey Math",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f4656",
-  "theme_color": "#0f4656",
+  "background_color": "#0c1824",
+  "theme_color": "#0c1824",
   "icons": [
     {
-      "src": "themes/agent/icon-180.png",
+      "src": "themes/hockey/icon-180.png",
       "sizes": "180x180",
       "type": "image/png"
     },
     {
-      "src": "themes/agent/icon-512.png",
+      "src": "themes/hockey/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
